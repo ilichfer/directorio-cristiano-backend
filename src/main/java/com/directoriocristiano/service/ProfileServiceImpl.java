@@ -1,5 +1,6 @@
 package com.directoriocristiano.service;
 
+import com.directoriocristiano.dto.ContactUpdateRequest;
 import com.directoriocristiano.dto.UserProfileResponse;
 import com.directoriocristiano.exception.ResourceNotFoundException;
 import com.directoriocristiano.model.entity.Business;
@@ -33,6 +34,7 @@ public class ProfileServiceImpl implements IProfileService {
     private final BusinessRepository businessRepository;
     private final BusinessChangeRequestRepository changeRequestRepository;
     private final ModerationEventRepository moderationEventRepository;
+    private final ContactDataValidator contactValidator;
 
     @Transactional
     public UserProfileResponse activateEntrepreneur(User principal, boolean acceptAgreement) {
@@ -71,6 +73,24 @@ public class ProfileServiceImpl implements IProfileService {
         }
 
         user.setUserType(UserType.buyer);
+        return UserProfileResponse.from(userRepository.save(user));
+    }
+
+    /**
+     * Las solicitudes ya enviadas guardan su propia copia de estos datos (FR-009): cambiarlos aquí
+     * solo afecta a las próximas.
+     */
+    @Transactional
+    public UserProfileResponse updateContact(User principal, ContactUpdateRequest request) {
+        String phone = contactValidator.phone(request.phone());
+        String zone = contactValidator.zone(request.zone());
+        String address = contactValidator.address(request.address());
+
+        User user = reload(principal);
+        user.setDisplayName(request.displayName().trim());
+        user.setPhone(phone);
+        user.setZone(zone);
+        user.setAddress(address);
         return UserProfileResponse.from(userRepository.save(user));
     }
 

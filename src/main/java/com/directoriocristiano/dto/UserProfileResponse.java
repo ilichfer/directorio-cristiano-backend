@@ -21,7 +21,12 @@ public record UserProfileResponse(
         String church,
         String pastorName,
         VerificationStep verificationStep,
-        AuthProvider authProvider
+        AuthProvider authProvider,
+        String phone,
+        String zone,
+        String address,
+        /** Tiene teléfono y zona: puede enviar solicitudes sin completar nada más (FR-006). */
+        boolean hasContactData
 ) {
     public static UserProfileResponse from(User user) {
         return new UserProfileResponse(
@@ -37,7 +42,15 @@ public record UserProfileResponse(
                 user.getChurch(),
                 user.getPastorName(),
                 user.getVerificationStep(),
-                user.getAuthProvider()
+                user.getAuthProvider(),
+                user.getPhone(),
+                user.getZone(),
+                user.getAddress(),
+                hasText(user.getPhone()) && hasText(user.getZone())
         );
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 }

@@ -75,7 +75,8 @@ class ModerationServiceTest {
     @BeforeEach
     void setUp() {
         businessService = new BusinessServiceImpl(businessRepository, reviewRepository,
-                changeRequestRepository, moderationEventRepository, new BusinessChangeClassifier());
+                changeRequestRepository, moderationEventRepository, new BusinessChangeClassifier(),
+                org.mockito.Mockito.mock(com.directoriocristiano.repository.ServiceRequestRepository.class));
         moderationService = new ModerationServiceImpl(changeRequestRepository, businessRepository,
                 moderationEventRepository, notifier);
 

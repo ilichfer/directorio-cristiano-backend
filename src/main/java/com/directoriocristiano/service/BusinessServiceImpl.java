@@ -46,6 +46,7 @@ public class BusinessServiceImpl implements IBusinessService {
     private final BusinessChangeRequestRepository changeRequestRepository;
     private final ModerationEventRepository moderationEventRepository;
     private final BusinessChangeClassifier changeClassifier;
+    private final com.directoriocristiano.repository.ServiceRequestRepository serviceRequestRepository;
 
     // ---------------------------------------------------------------- Lecturas públicas
 
@@ -103,8 +104,20 @@ public class BusinessServiceImpl implements IBusinessService {
     /** Todos los negocios del dueño, en cualquier estado (FR-015). */
     @Transactional(readOnly = true)
     public List<OwnerBusinessResponse> getMyBusinesses(User user) {
-        return businessRepository.findByOwnerId(user.getId()).stream()
-                .map(b -> toOwnerResponse(b, List.of()))
+        List<Business> businesses = businessRepository.findByOwnerId(user.getId());
+        if (businesses.isEmpty()) {
+            return List.of();
+        }
+        // Una sola consulta para los contadores de todas las tiendas (specs/003, R7).
+        java.util.Map<UUID, Long> newRequests = serviceRequestRepository
+                .countByBusinessAndStatus(businesses.stream().map(Business::getId).toList(),
+                        com.directoriocristiano.model.enums.ServiceRequestStatus.new_request)
+                .stream()
+                .collect(java.util.stream.Collectors.toMap(
+                        com.directoriocristiano.repository.ServiceRequestRepository.CountByBusiness::getBusinessId,
+                        com.directoriocristiano.repository.ServiceRequestRepository.CountByBusiness::getTotal));
+        return businesses.stream()
+                .map(b -> toOwnerResponse(b, List.of(), newRequests.getOrDefault(b.getId(), 0L)))
                 .toList();
     }
 
@@ -358,6 +371,11 @@ public class BusinessServiceImpl implements IBusinessService {
     }
 
     OwnerBusinessResponse toOwnerResponse(Business business, List<String> appliedImmediately) {
+        return toOwnerResponse(business, appliedImmediately, 0);
+    }
+
+    private OwnerBusinessResponse toOwnerResponse(Business business, List<String> appliedImmediately,
+                                                  long newRequestsCount) {
         BusinessChangeRequest pending = changeRequestRepository
                 .findByBusinessIdAndStatus(business.getId(), ChangeRequestStatus.pending)
                 .orElse(null);
@@ -366,7 +384,7 @@ public class BusinessServiceImpl implements IBusinessService {
                 .findFirstByBusinessIdAndReviewedAtNotNullOrderByReviewedAtDesc(business.getId())
                 .filter(r -> r.getStatus() == ChangeRequestStatus.rejected)
                 .orElse(null);
-        return OwnerBusinessResponse.from(business, pending, lastRejected, appliedImmediately);
+        return OwnerBusinessResponse.from(business, pending, lastRejected, appliedImmediately, newRequestsCount);
     }
 
     private void record(Business business, BusinessChangeRequest request, User actor,

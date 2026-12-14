@@ -34,6 +34,7 @@ public class AuthServiceImpl implements IAuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtProvider jwtProvider;
     private final ModeratorEmails moderatorEmails;
+    private final ContactDataValidator contactValidator;
     private final String googleClientId;
     private final boolean googleDemoModeEnabled;
     private GoogleIdTokenVerifier googleIdTokenVerifier;
@@ -43,12 +44,14 @@ public class AuthServiceImpl implements IAuthService {
             PasswordEncoder passwordEncoder,
             JwtProvider jwtProvider,
             ModeratorEmails moderatorEmails,
+            ContactDataValidator contactValidator,
             @Value("${app.google.client-id}") String googleClientId,
             @Value("${app.google.demo-mode-enabled}") boolean googleDemoModeEnabled) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtProvider = jwtProvider;
         this.moderatorEmails = moderatorEmails;
+        this.contactValidator = contactValidator;
         this.googleClientId = googleClientId;
         this.googleDemoModeEnabled = googleDemoModeEnabled;
     }
@@ -58,17 +61,23 @@ public class AuthServiceImpl implements IAuthService {
             throw new IllegalArgumentException("El email ya est\u00e1 registrado");
         }
 
+        // Se valida antes de crear la cuenta: un registro con teléfono o zona inválidos no deja nada a medias.
+        String phone = contactValidator.phone(request.phone());
+        String zone = contactValidator.zone(request.zone());
+        String address = contactValidator.address(request.address());
+
         User user = User.builder()
                 .email(request.email())
-                .displayName(request.displayName())
+                .displayName(request.displayName().trim())
                 .passwordHash(passwordEncoder.encode(request.password()))
                 .userType(resolveUserType(request.userType(), request.acceptAgreement()))
                 .entrepreneurAgreementAt(agreementDate(request.userType(), request.acceptAgreement()))
                 .moderator(moderatorEmails.contains(request.email()))
                 .isVerified(false)
                 .pastoralVerification(false)
-                .church(request.church())
-                .pastorName(request.pastorName())
+                .phone(phone)
+                .zone(zone)
+                .address(address)
                 .verificationStep(VerificationStep.unverified)
                 .build();
 

@@ -66,6 +66,16 @@ public class User {
     @Column(name = "is_moderator", nullable = false)
     private boolean moderator = false;
 
+    /** Datos de contacto del cliente (specs/003): obligatorios al registrarse y al pedir un servicio. */
+    @Column(length = 30)
+    private String phone;
+
+    @Column(length = 100)
+    private String zone;
+
+    @Column(columnDefinition = "TEXT")
+    private String address;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

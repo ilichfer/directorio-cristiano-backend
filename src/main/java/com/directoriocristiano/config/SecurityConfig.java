@@ -50,6 +50,8 @@ public class SecurityConfig {
                 .requestMatchers("/error").permitAll()
                 // Debe ir antes del permitAll de GET /businesses/** (antes quedaba público y respondía 500).
                 .requestMatchers(HttpMethod.GET, "/api/v1/businesses/mine").authenticated()
+                // Bandeja de solicitudes del dueño: tiene datos de contacto de clientes (specs/003, R6).
+                .requestMatchers(HttpMethod.GET, "/api/v1/businesses/*/service-requests").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/businesses/**").permitAll()
                 .requestMatchers("/api/v1/moderation/**").hasRole("MODERATOR")
                 .requestMatchers("/api/v1/users/**").authenticated()

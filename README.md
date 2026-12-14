@@ -127,3 +127,20 @@ $env:DB_PASSWORD="..."; .\scripts\limpiar-datos-demo.ps1
 ```
 
 Sin PowerShell: `psql -v aplicar=true -f scripts/limpiar-datos-demo.sql` (sin `-v aplicar=true` es simulacro).
+
+## Solicitudes de servicio y datos de contacto
+
+Detalle completo en `../specs/003-service-requests/` (spec, contratos y quickstart).
+
+- **Entrada**: solo correo y contraseña. `POST /auth/google` sigue existiendo, pero el front no lo
+  muestra sin Client ID y el perfil `prod` rechaza el modo demo.
+- **Registro**: exige teléfono/WhatsApp y zona (de la tabla `zones`); la dirección es opcional.
+  Se editan con `PUT /api/v1/users/me/contact` ("Mis datos").
+- **Solicitudes** (`service_requests`): un cliente pide uno o más servicios a una tienda
+  publicada que no es suya. Estados `new → accepted | rejected (motivo) | cancelled` y
+  `accepted → completed`, con `expectedVersion` para evitar choques (409). Una sola solicitud
+  nueva por cliente y tienda (índice único parcial).
+- **Privacidad**: la solicitud guarda una copia del nombre, teléfono, zona y dirección del
+  cliente; solo la leen el cliente y el dueño de la tienda. La bandeja
+  (`GET /businesses/{id}/service-requests`) requiere sesión aunque esté bajo `/businesses/**`.
+- **Tienda suspendida**: el dueño ve sus pedidos pero no puede responderlos; pausada, sí.

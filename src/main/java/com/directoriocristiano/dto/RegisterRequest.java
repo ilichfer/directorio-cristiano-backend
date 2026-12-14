@@ -14,5 +14,9 @@ public record RegisterRequest(
         /** Obligatorio y true para registrarse como emprendedor (specs/002, FR-002). */
         Boolean acceptAgreement,
         String church,
-        String pastorName
+        String pastorName,
+        /** Datos para que un emprendedor pueda responder sus solicitudes (specs/003, FR-002). */
+        @NotBlank(message = "Ingresa tu teléfono o WhatsApp.") String phone,
+        @NotBlank(message = "Elige tu zona.") String zone,
+        String address
 ) {}

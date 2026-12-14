@@ -70,7 +70,12 @@ public class GlobalExceptionHandler {
         }
         Map<String, Object> body = new HashMap<>();
         body.put("status", HttpStatus.BAD_REQUEST.value());
-        body.put("error", "Validation failed");
+        // El front muestra "error": va el primer motivo en español, no un texto genérico.
+        String first = ex.getBindingResult().getFieldErrors().stream()
+                .map(FieldError::getDefaultMessage)
+                .findFirst()
+                .orElse("Revisa los datos ingresados.");
+        body.put("error", first);
         body.put("timestamp", Instant.now());
         body.put("fieldErrors", errors);
         return ResponseEntity.badRequest().body(body);

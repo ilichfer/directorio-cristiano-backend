@@ -7,7 +7,7 @@
 --     pertenecen a una cuenta de ejemplo.
 --
 -- Al borrar una tienda se borran en cascada sus servicios, valores, testimonios, solicitudes de
--- cambio e historial de moderación. Los testimonios que una cuenta de ejemplo dejó en una tienda
+-- cambio, solicitudes de servicio e historial de moderación. Los testimonios y solicitudes que una cuenta de ejemplo dejó en una tienda
 -- real también se borran, y se recalcula la nota de esa tienda.
 --
 -- Una cuenta de ejemplo que moderó o editó tiendas reales NO se borra (para no romper su
@@ -74,6 +74,9 @@ SELECT b.name AS tienda FROM businesses b JOIN rerated_businesses x ON x.id = b.
 
 DELETE FROM businesses WHERE id IN (SELECT id FROM demo_businesses);
 DELETE FROM reviews WHERE user_id IN (SELECT id FROM users_to_delete);
+-- Solicitudes de servicio que las cuentas de ejemplo enviaron a tiendas reales (specs/003). Las
+-- enviadas a tiendas de ejemplo ya se borraron en cascada con la tienda.
+DELETE FROM service_requests WHERE requester_id IN (SELECT id FROM users_to_delete);
 
 -- Mismo cálculo que BusinessServiceImpl.updateBusinessRating y V6.
 UPDATE businesses b

@@ -52,6 +52,8 @@ class BusinessVisibilityTest {
     private MockMvc mockMvc;
 
     @MockitoBean
+    private com.directoriocristiano.repository.ServiceRequestRepository serviceRequestRepository;
+    @MockitoBean
     private BusinessRepository businessRepository;
     @MockitoBean
     private ReviewRepository reviewRepository;

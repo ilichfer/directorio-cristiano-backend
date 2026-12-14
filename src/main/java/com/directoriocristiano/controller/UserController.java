@@ -1,6 +1,8 @@
 package com.directoriocristiano.controller;
 
+import com.directoriocristiano.dto.ContactUpdateRequest;
 import com.directoriocristiano.dto.UserProfileResponse;
+import jakarta.validation.Valid;
 import com.directoriocristiano.model.entity.User;
 import com.directoriocristiano.service.IProfileService;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +28,13 @@ public class UserController {
     @DeleteMapping("/entrepreneur-profile")
     public ResponseEntity<UserProfileResponse> deactivateEntrepreneur(@AuthenticationPrincipal User user) {
         return ResponseEntity.ok(profileService.deactivateEntrepreneur(user));
+    }
+
+    @PutMapping("/contact")
+    public ResponseEntity<UserProfileResponse> updateContact(
+            @Valid @RequestBody ContactUpdateRequest request,
+            @AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(profileService.updateContact(user, request));
     }
 
     public record ActivateEntrepreneurRequest(Boolean acceptAgreement) {}

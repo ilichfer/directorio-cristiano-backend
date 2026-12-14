@@ -17,12 +17,22 @@ public record OwnerBusinessResponse(
         String suspensionReason,
         PendingRequest pendingRequest,
         Rejection lastRejection,
-        List<String> appliedImmediately
+        List<String> appliedImmediately,
+        /** Solicitudes de servicio en estado "nueva" (specs/003, FR-012). */
+        long newRequestsCount
 ) {
     public static OwnerBusinessResponse from(Business business,
                                              BusinessChangeRequest pending,
                                              BusinessChangeRequest lastRejected,
                                              List<String> appliedImmediately) {
+        return from(business, pending, lastRejected, appliedImmediately, 0);
+    }
+
+    public static OwnerBusinessResponse from(Business business,
+                                             BusinessChangeRequest pending,
+                                             BusinessChangeRequest lastRejected,
+                                             List<String> appliedImmediately,
+                                             long newRequestsCount) {
         return new OwnerBusinessResponse(
                 BusinessResponse.from(business),
                 business.getPublishedAt(),
@@ -32,7 +42,8 @@ public record OwnerBusinessResponse(
                 lastRejected == null ? null : new Rejection(
                         lastRejected.getId(), lastRejected.getRejectionReason(),
                         lastRejected.getReviewedAt(), lastRejected.getProposed()),
-                appliedImmediately == null ? List.of() : appliedImmediately
+                appliedImmediately == null ? List.of() : appliedImmediately,
+                newRequestsCount
         );
     }
 
