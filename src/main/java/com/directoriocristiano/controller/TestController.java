@@ -9,6 +9,7 @@ import com.directoriocristiano.repository.BusinessRepository;
 import com.directoriocristiano.repository.CategoryRepository;
 import com.directoriocristiano.service.IBusinessService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +23,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+/** Solo desarrollo: crea datos de prueba sin autenticación. No existe con el perfil prod. */
+@Profile("!prod")
 @RestController
 @RequestMapping("/api/v1/test")
 @RequiredArgsConstructor

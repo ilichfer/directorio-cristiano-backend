@@ -79,3 +79,51 @@ por correo:
 | `MAIL_FROM` | — | Remitente; si se omite, lo pone el servidor SMTP |
 
 Si el envío falla, se registra una advertencia y la decisión de moderación igual queda guardada.
+
+## Despliegue
+
+Activa el perfil de producción con `SPRING_PROFILES_ACTIVE=prod`. Ese perfil:
+
+- exige `JWT_SECRET` (sin él el backend no arranca);
+- apaga el login de demostración (`GOOGLE_DEMO_MODE`), que deja entrar con cualquier correo sin
+  verificarlo, incluidos los de moderador;
+- quita `/api/v1/test/**` (crea datos sin autenticación), Swagger y los actuators salvo `health`;
+- deja de escribir en el log cada SQL con sus parámetros.
+
+| Variable | Uso |
+|---|---|
+| `SPRING_PROFILES_ACTIVE` | `prod` |
+| `JWT_SECRET` | Obligatoria; al menos 32 caracteres aleatorios |
+| `DB_URL` | URL JDBC completa (p. ej. `jdbc:postgresql://host:5432/db?sslmode=require`). Si no se da, se arma con `DB_HOST`, `DB_PORT` (5432) y `DB_NAME` (`directorio_cristiano`) |
+| `DB_USERNAME` / `DB_PASSWORD` | Credenciales de PostgreSQL |
+| `PORT` | Puerto HTTP (8080 por defecto) |
+| `APP_MODERATOR_EMAILS` | Al menos un moderador, o nadie podrá aprobar tiendas |
+| `APP_CORS_ORIGINS` | Solo si el front está en otro dominio (p. ej. `https://directorio.midominio.com`); en el front, `VITE_API_URL` apunta al backend |
+| `GOOGLE_CLIENT_ID` | Opcional; sin él se entra con correo y contraseña |
+
+Flyway crea el esquema al arrancar. En una base nueva la migración V3 siembra 6 tiendas de ejemplo:
+bórralas con el script de abajo antes de abrir el directorio.
+
+## Limpiar tiendas y cuentas de ejemplo
+
+`scripts/limpiar-datos-demo.ps1` (envoltorio de `scripts/limpiar-datos-demo.sql`) borra:
+
+- las tiendas sin dueño (siembra de V3 y `/api/v1/test/insert-business`) y las de cuentas de ejemplo;
+- las cuentas de ejemplo: login de demostración y correos `@ejemplo.com`, `@ejemplo.cl`,
+  `@example.com`, `@example.cl`, junto con sus testimonios (se recalcula la nota de la tienda).
+
+Rubros y zonas no se tocan. Una cuenta de ejemplo que moderó tiendas reales se conserva y se lista
+para revisarla a mano.
+
+```powershell
+# Simulacro: muestra qué borraría y no toca nada
+$env:DB_PASSWORD="..."; .\scripts\limpiar-datos-demo.ps1
+
+# Borrar (pide escribir BORRAR)
+.\scripts\limpiar-datos-demo.ps1 -Aplicar
+
+# Contra otra base
+.\scripts\limpiar-datos-demo.ps1 -DbHost mi-servidor -Puerto 5432 -BaseDatos directorio_cristiano -Usuario app -Aplicar
+```
+
+Sin PowerShell: `psql -v aplicar=true -f scripts/limpiar-datos-demo.sql` (sin `-v aplicar=true` es simulacro).

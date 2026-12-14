@@ -1,0 +1,34 @@
+# Perfil de producción: SPRING_PROFILES_ACTIVE=prod. Ver README → "Despliegue".
+
+spring:
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+app:
+  jwt:
+    # Sin valor por defecto: si falta JWT_SECRET el backend no arranca.
+    secret: ${JWT_SECRET}
+  google:
+    # El modo demostración deja entrar con cualquier correo sin verificarlo, moderadores incluidos.
+    demo-mode-enabled: false
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+logging:
+  level:
+    com.directoriocristiano: INFO
+    org.hibernate.SQL: WARN
+    org.hibernate.orm.jdbc.bind: WARN
