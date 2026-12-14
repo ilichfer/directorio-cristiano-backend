@@ -1,0 +1,46 @@
+# Directorio Cristiano en el VPS compartido (93.127.163.52). Vive en /opt/directorio-cristiano/
+# junto a este archivo: app.jar (compilado en local) y .env (secretos, nunca en git).
+# Ver deploy/README.md.
+name: directorio-cristiano
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: directorio_cristiano
+      POSTGRES_USER: directorio
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?falta DB_PASSWORD en .env}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U directorio -d directorio_cristiano"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # El VPS tiene poca RAM libre y otros sistemas en producción.
+    mem_limit: 256m
+
+  app:
+    image: eclipse-temurin:21-jre
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["java", "-jar", "/app/app.jar"]
+    volumes:
+      - ./app.jar:/app/app.jar:ro
+    env_file: .env
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: db
+      DB_USERNAME: directorio
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx320m -XX:+UseSerialGC"
+      TZ: America/Santiago
+    # Solo nginx del host le habla; no queda expuesto a internet.
+    ports:
+      - "127.0.0.1:8083:8080"
+    mem_limit: 512m
+
+volumes:
+  db_data:
